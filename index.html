@@ -174,6 +174,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .cc{position:absolute;left:0;top:0;color:var(--br);font:800 .82em/1 Archivo,sans-serif;white-space:nowrap;cursor:pointer;padding:3px 2px}
 #chpop{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:70;display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--br);border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:420px;margin:0 auto}
 #chpop .dgw{width:90px;flex:none}#chpop b{display:block;font:800 30px Archivo,sans-serif}#chpop span,#chpop small{display:block}
+#clipask{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:80;background:var(--card);border:2px solid var(--br);border-radius:18px;padding:14px;box-shadow:0 12px 34px rgba(0,0,0,.3);max-width:480px;margin:0 auto;animation:up .2s ease-out}
+#clipask b{display:block;font-size:17px}.cpv{font-size:14px;color:var(--mute);margin:8px 0 10px;max-height:6.5em;overflow:hidden}
 .tuner{text-align:center}
 .tsel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;text-align:left}
 .tsel label{font-size:13px;color:var(--mute);font-weight:600}
@@ -636,9 +638,9 @@ function openSong(id){const s=allSongs().find(x=>x.id===id);if(!s)return;let tr=
   <div class="nowbox"><div><small>Ahora</small><b id="nN">${esc(bars[0][0])}</b><div class="dgw" id="nD">${diagram(bars[0][0])}</div></div><div class="nx"><small>Sigue</small><b id="xN">—</b><div class="dgw" id="xD"></div></div></div>
   ${(()=>{let k=0;return s.s.map(([nm,str])=>`<h4>${nm}</h4><div class="bars">${str.split(/\s+/).map(tok=>`<div data-b="${k++}">${tok.split('/').map(c=>esc(transpose(c,tr))).join(' · ')}</div>`).join('')}</div>`).join('')})()}
   ${tempoCtl('sB',s.bpm,30,200)}<label class="tog"><input type="checkbox" id="sClk"> Clic de metrónomo</label><button class="play" id="sPlay"></button>
-  <h3>Buscar cifrado en internet</h3><div class="links">${(()=>{const q=encodeURIComponent(s.t+' '+(s.mine||/Progresi|Forma|Tradicional/.test(s.a)?'':s.a));return[['Cifra Club','https://www.google.com/search?q=site%3Acifraclub.com+'+q],['LaCuerda','https://www.google.com/search?q=site%3Alacuerda.net+'+q],['Acordes en la web','https://www.google.com/search?q='+q+'+acordes'],['Escuchar en YouTube','https://www.youtube.com/results?search_query='+q]].map(([l,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')})()}</div>
+  <h3>Buscar cifrado en internet</h3><p class="fine" style="margin:-4px 0 8px">Abre una página, copia la letra con acordes y vuelve: Trastes te ofrecerá guardarla aquí.</p><div class="links">${(()=>{const q=encodeURIComponent(s.t+' '+(s.mine||/Progresi|Forma|Tradicional/.test(s.a)?'':s.a));return[['Cifra Club','https://www.google.com/search?q=site%3Acifraclub.com+'+q],['LaCuerda','https://www.google.com/search?q=site%3Alacuerda.net+'+q],['Acordes en la web','https://www.google.com/search?q='+q+'+acordes'],['Escuchar en YouTube','https://www.youtube.com/results?search_query='+q]].map(([l,u])=>`<a class="btn ${l.includes('YouTube')?'':'cif'}" data-sid="${esc(s.id)}" href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')})()}</div>
   <p class="fine">${s.mine?'Canción agregada por ti. Se guarda solo en este teléfono.':(s.lyr?'Letra de dominio público incluida en la app.':'Progresión simplificada para practicar. Por derechos de autor la app solo trae letras de dominio público: pega la letra de esta canción arriba y quedará guardada en tu teléfono.')}</p>`;
-  lyricsBlock(el,s,tr);
+  CUR={id:s.id,el,tr};lyricsBlock(el,s,tr);
   if(s.mine){$('#uEd',el).onclick=()=>openEditor(id);let arm=false;$('#uDel',el).onclick=e=>{if(!arm){arm=true;e.target.textContent='Toca otra vez para borrar';return}const i=MINE.findIndex(x=>x.id===id);if(i>=0)MINE.splice(i,1);store.set('mine',MINE);closeSheets();nav('canciones');toast('Canción eliminada')}}
   const flat=[];bars.forEach(b=>b.forEach(c=>flat.push(c)));const nextOf=ch=>{const i=flat.indexOf(ch);for(let j=1;j<=flat.length;j++){const c=flat[(i+j)%flat.length];if(c!==ch)return c}return ch};
   let last='';const setNow=ch=>{if(ch===last)return;last=ch;$('#nN',el).textContent=ch;$('#nD',el).innerHTML=diagram(ch);const n=nextOf(ch);$('#xN',el).textContent=n;$('#xD',el).innerHTML=diagram(n)};setNow(bars[0][0]);
@@ -767,6 +769,26 @@ W.rutina=el=>{const ST=[['Afinar','tuner','',1],['Calentamiento: la araña','tab
  const next=()=>{i++;if(i>=ST.length){clearInterval(RT.timer);RT.on=false;toast('¡Rutina completa! Muy bien.');i=0;left=ST[0][3]*60;if(alive(el)){P.textContent='Empezar rutina';show()}return}left=ST[i][3]*60;const t=ac().currentTime+.02;click(t,2);click(t+.2,2);toast('Siguiente: '+ST[i][0]);if(alive(el))show()};
  P.onclick=()=>{if(RT.on){clearInterval(RT.timer);RT.on=false;P.textContent='Continuar';return}ac();RT.on=true;P.textContent='Pausar';clearInterval(RT.timer);RT.timer=setInterval(()=>{left--;if(left<=0)next();else if(alive(el))C.textContent=fmt(left)},1000)};
  $('#rtN',el).onclick=next};
+
+
+/* ================= detectar letra copiada al volver ================= */
+let CUR=null;let PEND=(()=>{try{return JSON.parse(sessionStorage.getItem('tr_pend'))}catch(e){return null}})();
+const setPend=v=>{PEND=v;try{v?sessionStorage.setItem('tr_pend',JSON.stringify(v)):sessionStorage.removeItem('tr_pend')}catch(e){}};
+document.addEventListener('click',e=>{const a=e.target.closest('a.cif');if(a)setPend({id:a.dataset.sid,t:Date.now()})},true);
+function lyricOK(t){if(!t||t.length<20)return null;const pro=toPro(t);return/\[[A-G]/.test(pro)&&hasLyricText(pro)?pro:null}
+function saveLyr(id,pro){LY[id]=pro;store.set('lyr',LY);const sg=allSongs().find(x=>x.id===id);setPend(null);closeAsk();toast('Letra guardada en '+(sg?sg.t:'la canción'));if(CUR&&CUR.id===id&&alive(CUR.el))lyricsBlock(CUR.el,sg,CUR.tr)}
+function closeAsk(){const b=$('#clipask');if(b)b.remove()}
+function askCard(id,pro){closeAsk();const sg=allSongs().find(x=>x.id===id);if(!sg)return;const d=document.createElement('div');d.id='clipask';d.setAttribute('role','dialog');
+ if(pro){const prev=pro.split('\n').filter(l=>l.trim()&&!/^\{/.test(l)).slice(0,4).map(l=>esc(l.replace(/\[[^\]]*\]/g,''))).join('<br>');
+  d.innerHTML=`<b>¿Guardar esta letra en “${esc(sg.t)}”?</b><div class="cpv">${prev}…</div><div class="row2"><button class="btn" id="caN">No</button><button class="btn pri" id="caY" style="min-height:48px">Guardar letra</button></div>`;document.body.appendChild(d);
+  $('#caY').onclick=()=>saveLyr(id,pro)}
+ else{d.innerHTML=`<b>¿Copiaste la letra de “${esc(sg.t)}”?</b><p class="fine" style="margin:4px 0 10px">Toca el botón para pegarla y guardarla en tu teléfono.</p><div class="row2"><button class="btn" id="caN">Ahora no</button><button class="btn pri" id="caY" style="min-height:48px">Pegar y guardar</button></div>`;document.body.appendChild(d);
+  $('#caY').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}const pro2=lyricOK(t);if(pro2)saveLyr(id,pro2);else if(!t){closeAsk();if(CUR&&CUR.id===id&&alive(CUR.el)){pasteBox(CUR.el,sg,CUR.tr,'');$('#lyB').scrollIntoView({block:'center'})}toast('Mantén presionado el cuadro y elige “Pegar”')}else toast('Lo copiado no parece una letra con acordes. Copia de nuevo la página.')}}
+ $('#caN').onclick=()=>{setPend(null);closeAsk()}}
+async function checkClip(){if(document.hidden||!PEND)return;if(Date.now()-PEND.t>20*60*1000){setPend(null);return}if(Date.now()-PEND.t<1500)return;
+ let t='';try{if(navigator.clipboard&&navigator.clipboard.readText)t=await navigator.clipboard.readText()}catch(e){}
+ if(!PEND)return;askCard(PEND.id,lyricOK(t))}
+document.addEventListener('visibilitychange',()=>setTimeout(checkClip,350));window.addEventListener('focus',()=>setTimeout(checkClip,350));
 
 /* ================= vistas principales ================= */
 function practiceDays(){return store.get('days',{})}
