@@ -167,6 +167,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .rt-clock{font:800 56px/1.1 Archivo,sans-serif;text-align:center;margin:8px 0;color:var(--br)}
 .rtl{padding:0;margin:0 0 10px;list-style:none;display:grid;gap:6px}.rtl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;border:1px solid var(--line)}.rtl li.on{border-color:var(--br);background:var(--br2);font-weight:700}
 .yt{display:flex;justify-content:center;align-items:center;text-decoration:none;color:inherit;margin-top:14px;width:100%}
+.lyc{display:grid;grid-template-columns:48px 48px auto minmax(0,1fr);gap:6px;align-items:center;margin:0 0 8px}.lyc .btn{padding:0 10px}.lyc input{accent-color:var(--br)}
+.lyr{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 18px;font-size:var(--lfs);margin-bottom:10px}
+.ll{line-height:1.4;overflow-wrap:anywhere;margin:2px 0}.lb{height:.8em}.lh{font-size:15px;color:var(--mute);margin:10px 0 0!important;text-transform:none}
+.cw{position:relative;display:inline-block;min-width:calc(var(--n)*.62em);padding-top:1.25em}
+.cc{position:absolute;left:0;top:0;color:var(--br);font:800 .82em/1 Archivo,sans-serif;white-space:nowrap;cursor:pointer;padding:3px 2px}
+#chpop{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:70;display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--br);border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:420px;margin:0 auto}
+#chpop .dgw{width:90px;flex:none}#chpop b{display:block;font:800 30px Archivo,sans-serif}#chpop span,#chpop small{display:block}
 .tuner{text-align:center}
 .tsel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;text-align:left}
 .tsel label{font-size:13px;color:var(--mute);font-weight:600}
@@ -527,7 +534,7 @@ function arpStrings(item,fr){const res=[];const bass=fr.findIndex(f=>f>=0);[].co
 const stack=[];const sheet=$('#sheet'),shBody=$('#shBody'),shTitle=$('#shTitle');
 function openSheet(title,render){Seq.stop();stack.push({title,render});try{history.pushState({sh:stack.length},'')}catch(e){}showTop()}
 function showTop(){const top=stack[stack.length-1];if(!top){sheet.hidden=true;document.body.classList.remove('lock');return}sheet.hidden=false;document.body.classList.add('lock');shTitle.textContent=top.title;shBody.innerHTML='';sheet.scrollTop=0;top.render(shBody)}
-window.addEventListener('popstate',e=>{Seq.stop();const tg=(e.state&&e.state.sh)||0;let ch=false;while(stack.length>tg){stack.pop();ch=true}if(ch)showTop()});
+window.addEventListener('popstate',e=>{Seq.stop();stopAS();const tg=(e.state&&e.state.sh)||0;let ch=false;while(stack.length>tg){stack.pop();ch=true}if(ch)showTop()});
 $('#shBack').onclick=()=>{if(stack.length)history.back()};
 function closeSheets(){if(!stack.length)return;const n=stack.length;stack.length=0;showTop();try{history.go(-n)}catch(e){}}
 
@@ -574,18 +581,64 @@ function openTab(id){const T=TABS.find(x=>x.id===id);if(!T)return;openSheet(T.t,
  const btn=$('#tPlay',el);bindPlay(btn,()=>{let t=0;const ev=notes.map((nt,i)=>{const e={t:sw(t),fn:w=>nt.n.forEach(([s,f])=>pluck(fretFreq(6-s,f),w,.42,0,6-s)),ui:()=>hl(i)};t+=nt.d;return e});
   return{events:ev,len:t,bpm:()=>T.bpm*sp()/100,loop:$('#tLoop',el).checked,countIn:$('#tCnt',el).checked?bar:0,after:()=>hl(-1)}})})}
 
+
+/* ================= letras con acordes ================= */
+const PDL={
+noche:`{Verso}\n[C]Noche de paz, noche de amor,\n[G7]todo duerme en derre[C]dor.\n[F]Entre los astros que es[C]parcen su luz,\n[F]bella anunciando al ni[C]ñito Jesús,\n[G7]brilla la estrella de [C]paz,\n[G7]brilla la estrella de [C]paz.`,
+cielito:`{Verso}\n[C]De la Sierra Morena,\ncielito lindo, vienen ba[G7]jando\nun par de ojitos negros,\ncielito lindo, de contra[C]bando.\n{Coro}\n¡Ay, ay, ay, [C7]ay!\nCanta y no [F]llores,\nporque can[C]tando se alegran,\ncielito [G7]lindo, los cora[C]zones.`,
+mananitas:`{Verso}\n[C]Estas son las mañanitas\nque cantaba el rey Da[G7]vid,\nhoy por ser día de tu santo\nte las cantamos a [C]ti.\n[C]Despierta, mi bien, despierta,\nmira que ya ama[G7]neció,\nya los pajarillos cantan,\nla luna ya se me[C]tió.`,
+peces:`{Verso}\n[Am]La Virgen se está peinando\n[E7]entre cortina y cor[Am]tina,\nlos cabellos son de oro\n[E7]y el peine de plata [Am]fina.\n{Coro}\n[Am]Pero mira cómo [E7]beben\nlos peces en el [Am]río,\npero mira cómo [E7]beben\npor ver a Dios na[Am]cido.\n[Am]Beben y beben\ny vuelven a be[E7]ber,\nlos peces en el río\npor ver a Dios na[Am]cer.`,
+labamba:`[C]Para bai[F]lar la [G]bamba,\n[C]para bai[F]lar la [G]bamba se necesita\n[C]una [F]poca de [G]gracia,\n[C]una [F]poca de [G]gracia y otra cosita.\n[C]Y arriba y [F]arri[G]ba,\n[C]y arriba y [F]arriba, a[G]rriba iré.\n[C]Yo no soy [F]mari[G]nero,\n[C]yo no soy [F]marinero, por [G]ti seré,\n[C]por ti se[F]ré, por [G]ti seré.`,
+amazing:`A[G]mazing grace, how [C]sweet the [G]sound\nthat saved a wretch like [D]me.\nI [G]once was lost, but [C]now am [G]found,\nwas blind, but [D]now I [G]see.`,
+jingle:`{Coro}\n[C]Jingle bells, jingle bells,\njingle all the way!\n[F]Oh what [C]fun it is to ride\nin a [D7]one-horse open [G7]sleigh, hey!\n[C]Jingle bells, jingle bells,\njingle all the way!\n[F]Oh what [C]fun it is to [G7]ride\nin a one-horse open [C]sleigh!`,
+guanta:`{Verso (José Martí)}\n[C]Yo soy un [F]hombre sin[G]cero\n[C]de donde [F]crece la [G]palma,\n[C]y antes de [F]morirme [G]quiero\n[C]echar mis [F]versos del [G]alma.`};
+Object.keys(PDL).forEach(k=>{const x=SONGS.find(y=>y.id===k);if(x)x.lyr=PDL[k]});
+const LY=store.get('lyr',{});const getLyr=x=>LY[x.id]||x.lyr||'';
+const isChordTok=t=>CHRE.test(t);
+const isChordLine=l=>{const t=l.replace(/[|()]/g,' ').trim().split(/\s+/).filter(x=>x&&!/^[-–—.]+$/.test(x));return t.length>0&&t.every(isChordTok)};
+function toPro(txt){const L=txt.replace(/\t/g,'    ').split(/\r?\n/),out=[];
+ for(let i=0;i<L.length;i++){const l=L[i].replace(/\s+$/,'');if(!l.trim()){out.push('');continue}
+  const h=secHead(l);if(h&&(!h[1]||isChordLine(h[1]))){out.push('{'+capF(h[0])+'}');if(h[1])out.push(h[1].split(/\s+/).filter(isChordTok).map(c=>'['+c+']').join(' '));continue}
+  if(/\[[A-G][^\]]*\]/.test(l)){out.push(l);continue}
+  if(isChordLine(l)){const nx=L[i+1];if(nx&&nx.trim()&&!isChordLine(nx)&&!secHead(nx)){let line=nx.replace(/\s+$/,'');const ps=[...l.matchAll(/\S+/g)].filter(m=>isChordTok(m[0]));line=line.padEnd(Math.max(...ps.map(m=>m.index))+1);for(let k=ps.length-1;k>=0;k--){const m=ps[k];line=line.slice(0,m.index)+'['+m[0]+']'+line.slice(m.index)}out.push(line.replace(/\s+$/,''));i++}else out.push(l.trim().split(/\s+/).filter(isChordTok).map(c=>'['+c+']').join(' '));continue}
+  out.push(l)}
+ return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+const hasLyricText=pro=>pro.split('\n').some(l=>l.trim()&&!/^\{.*\}$/.test(l.trim())&&l.replace(/\[[^\]]*\]/g,'').trim().length>2);
+const tpFull=(c,tr)=>c.split('/').map(x=>transpose(x,tr)).join('/');
+function lyrHTML(txt,tr){return txt.split('\n').map(l=>{const t=l.trim();const h=/^\{(.+)\}$/.exec(t);if(h)return`<h4 class="lh">${esc(h[1])}</h4>`;if(!t)return'<div class="lb"></div>';
+ const parts=l.split(/\[([^\]]+)\]/);let out=esc(parts[0]);for(let k=1;k<parts.length;k+=2){const raw=parts[k],rest=parts[k+1]||'';if(!isChordTok(raw)){out+=esc('['+raw+']'+rest);continue}const c=tpFull(raw,tr);const m=/^(\S*)([\s\S]*)$/.exec(rest);out+=`<span class="cw" style="--n:${c.length+1}"><b class="cc" data-c="${esc(c)}">${esc(c)}</b>${m[1]?esc(m[1]):'&nbsp;'}</span>${esc(m[2])}`}
+ return`<div class="ll">${out}</div>`}).join('')}
+let popT=0;function chordPop(c){let p=$('#chpop');if(!p){p=document.createElement('div');p.id='chpop';document.body.appendChild(p);p.onclick=()=>p.hidden=true}p.hidden=false;p.innerHTML=`<div class="dgw">${diagram(c)}</div><div><b>${esc(c)}</b><span class="muted">${chordEs(c)}</span><small class="muted">Toca para cerrar</small></div>`;strumNow(c);clearTimeout(popT);popT=setTimeout(()=>p.hidden=true,4000)}
+document.addEventListener('click',e=>{const c=e.target.closest('.cc');if(c)chordPop(c.dataset.c)});
+let AS=0;const stopAS=()=>{cancelAnimationFrame(AS);AS=0;const b=$('#lyS');if(b){b.textContent='Desplazar';b.classList.remove('pri')}};
+function lyricsBlock(el,sg,tr){const box=$('#lyB',el);if(!box)return;const txt=getLyr(sg);let fs=store.get('lfs',18);
+ if(txt){box.innerHTML=`<div class="lyc"><button class="btn" id="lyM" aria-label="Letra más pequeña">A−</button><button class="btn" id="lyP" aria-label="Letra más grande">A+</button><button class="btn" id="lyS">Desplazar</button><input type="range" id="lyV" min="1" max="12" value="${store.get('lsp',4)}" aria-label="Velocidad de desplazamiento"></div><div class="lyr" style="--lfs:${fs}px">${lyrHTML(txt,tr)}</div><div class="row2"><button class="btn" id="lyD">${sg.lyr&&!LY[sg.id]?'':'Borrar letra'}</button><button class="btn" id="lyE">Editar letra</button></div><p class="fine">Toca un acorde de la letra para ver cómo se hace y escucharlo.${tr?' Los acordes están transpuestos.':''}</p>`;
+  const ly=$('.lyr',box);$('#lyM',box).onclick=()=>{fs=Math.max(13,fs-1);ly.style.setProperty('--lfs',fs+'px');store.set('lfs',fs)};$('#lyP',box).onclick=()=>{fs=Math.min(30,fs+1);ly.style.setProperty('--lfs',fs+'px');store.set('lfs',fs)};
+  $('#lyV',box).oninput=e=>store.set('lsp',+e.target.value);
+  $('#lyS',box).onclick=e=>{if(AS){stopAS();return}e.target.textContent='Detener';e.target.classList.add('pri');let acc=0;const f=()=>{if(!alive(box)){stopAS();return}acc+=+$('#lyV',box).value*.09;if(acc>=1){sheet.scrollTop+=Math.floor(acc);acc%=1}AS=requestAnimationFrame(f)};AS=requestAnimationFrame(f)};
+  const d=$('#lyD',box);if(!d.textContent)d.style.visibility='hidden';let arm=false;d.onclick=()=>{if(!arm){arm=true;d.textContent='Toca otra vez para borrar';return}delete LY[sg.id];store.set('lyr',LY);lyricsBlock(el,sg,tr)};
+  $('#lyE',box).onclick=()=>pasteBox(el,sg,tr,txt);return}
+ pasteBox(el,sg,tr,'')}
+function pasteBox(el,sg,tr,cur){const box=$('#lyB',el);stopAS();
+ box.innerHTML=`<div class="card"><b>${cur?'Editar la letra':'Agrega la letra con acordes'}</b><p class="fine" style="margin:4px 0 10px">${cur?'Puedes corregir acordes escribiéndolos entre corchetes, por ejemplo [Am].':'Copia la letra con acordes de cualquier página (con los botones de “Buscar cifrado” de abajo) y pégala aquí <b>una sola vez</b>. Queda guardada en tu teléfono y la verás aquí sin salir de la app.'}</p>${cur?'':'<button class="btn" id="lyPs" style="width:100%;margin-bottom:8px">Pegar lo que copiaste</button>'}<textarea id="lyT" class="search" rows="8" placeholder="Pega aquí la letra con acordes">${esc(cur)}</textarea><div class="row2"><button class="btn" id="lyX">${cur?'Cancelar':'Limpiar'}</button><button class="btn pri" id="lyG" style="min-height:48px">Guardar letra</button></div></div>`;
+ const T=$('#lyT',box);const ps=$('#lyPs',box);if(ps)ps.onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){T.value=t;toast('Pegado')}else toast('No hay texto copiado')}catch(e){T.focus();toast('Mantén presionado el cuadro y elige “Pegar”')}};
+ $('#lyX',box).onclick=()=>{if(cur)lyricsBlock(el,sg,tr);else T.value=''};
+ $('#lyG',box).onclick=()=>{const v=T.value.trim();if(!v){toast('Pega primero la letra');return}const pro=toPro(v);if(!/\[[A-G]/.test(pro)){toast('No encontré acordes en el texto');return}LY[sg.id]=pro;store.set('lyr',LY);toast('Letra guardada');lyricsBlock(el,sg,tr)}}
+
 function openSong(id){const s=allSongs().find(x=>x.id===id);if(!s)return;let tr=0;openSheet(s.t,el=>{const p=RHY.find(r=>r.id===s.r)||RHY[2];
  const render=()=>{const bars=[];s.s.forEach(([nm,str])=>str.split(/\s+/).forEach(tok=>bars.push(tok.split('/').map(c=>transpose(c,tr)))));const uniq=[...new Set(bars.flat())];
   el.innerHTML=`<p class="muted" style="margin:0 0 8px">${esc(s.a)}</p><div class="meta"><span class="tag">${s.g}</span><span class="tag">Nivel ${s.lvl}</span><span class="tag">Tono ${transpose(s.key,tr)}</span>${s.capo?`<span class="tag">Capo ${s.capo}</span>`:''}<span class="tag">${s.bpm} BPM</span></div>
   <div class="trans"><span class="muted">Transponer</span><button class="ib" style="width:48px;height:44px" id="tm">−</button><b>${tr>0?'+':''}${tr}</b><button class="ib" style="width:48px;height:44px" id="tp">+</button><button class="btn" id="fav" style="margin-left:auto">${FAV.has(id)?'★ Favorita':'☆ Favorita'}</button></div>
   ${s.mine?`<div class="row2" style="margin-top:10px"><button class="btn" id="uDel">Eliminar</button><button class="btn" id="uEd">Editar canción</button></div>`:''}
   <h3>Acordes</h3><div class="chrow">${uniq.map(chordCard).join('')}</div>
+  <h3>Letra con acordes</h3><div id="lyB"></div>
   <h3>Ritmo: ${p.n}</h3>${gridHTML(p)}
   <div class="nowbox"><div><small>Ahora</small><b id="nN">${esc(bars[0][0])}</b><div class="dgw" id="nD">${diagram(bars[0][0])}</div></div><div class="nx"><small>Sigue</small><b id="xN">—</b><div class="dgw" id="xD"></div></div></div>
   ${(()=>{let k=0;return s.s.map(([nm,str])=>`<h4>${nm}</h4><div class="bars">${str.split(/\s+/).map(tok=>`<div data-b="${k++}">${tok.split('/').map(c=>esc(transpose(c,tr))).join(' · ')}</div>`).join('')}</div>`).join('')})()}
   ${tempoCtl('sB',s.bpm,30,200)}<label class="tog"><input type="checkbox" id="sClk"> Clic de metrónomo</label><button class="play" id="sPlay"></button>
-  <h3>Letra y cifrado completo</h3><div class="links">${(()=>{const q=encodeURIComponent(s.t+' '+(s.mine||/Progresi|Forma|Tradicional/.test(s.a)?'':s.a));return[['Cifra Club','https://www.google.com/search?q=site%3Acifraclub.com+'+q],['LaCuerda','https://www.google.com/search?q=site%3Alacuerda.net+'+q],['Acordes en la web','https://www.google.com/search?q='+q+'+acordes'],['Escuchar en YouTube','https://www.youtube.com/results?search_query='+q]].map(([l,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')})()}</div>
-  <p class="fine">${s.mine?'Canción agregada por ti. Se guarda solo en este teléfono.':'Progresión simplificada para practicar. La app no incluye letras por derechos de autor: ábrelas con los botones de arriba y practica el ritmo aquí.'}</p>`;
+  <h3>Buscar cifrado en internet</h3><div class="links">${(()=>{const q=encodeURIComponent(s.t+' '+(s.mine||/Progresi|Forma|Tradicional/.test(s.a)?'':s.a));return[['Cifra Club','https://www.google.com/search?q=site%3Acifraclub.com+'+q],['LaCuerda','https://www.google.com/search?q=site%3Alacuerda.net+'+q],['Acordes en la web','https://www.google.com/search?q='+q+'+acordes'],['Escuchar en YouTube','https://www.youtube.com/results?search_query='+q]].map(([l,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')})()}</div>
+  <p class="fine">${s.mine?'Canción agregada por ti. Se guarda solo en este teléfono.':(s.lyr?'Letra de dominio público incluida en la app.':'Progresión simplificada para practicar. Por derechos de autor la app solo trae letras de dominio público: pega la letra de esta canción arriba y quedará guardada en tu teléfono.')}</p>`;
+  lyricsBlock(el,s,tr);
   if(s.mine){$('#uEd',el).onclick=()=>openEditor(id);let arm=false;$('#uDel',el).onclick=e=>{if(!arm){arm=true;e.target.textContent='Toca otra vez para borrar';return}const i=MINE.findIndex(x=>x.id===id);if(i>=0)MINE.splice(i,1);store.set('mine',MINE);closeSheets();nav('canciones');toast('Canción eliminada')}}
   const flat=[];bars.forEach(b=>b.forEach(c=>flat.push(c)));const nextOf=ch=>{const i=flat.indexOf(ch);for(let j=1;j<=flat.length;j++){const c=flat[(i+j)%flat.length];if(c!==ch)return c}return ch};
   let last='';const setNow=ch=>{if(ch===last)return;last=ch;$('#nN',el).textContent=ch;$('#nD',el).innerHTML=diagram(ch);const n=nextOf(ch);$('#xN',el).textContent=n;$('#xD',el).innerHTML=diagram(n)};setNow(bars[0][0]);
@@ -596,23 +649,26 @@ function openSong(id){const s=allSongs().find(x=>x.id===id);if(!s)return;let tr=
 
 const CHRE=/^[A-G][#b]?(m|min|maj7|M7|maj|m7|7|sus2|sus4|sus|5|add9|madd9|6|m6|9|m9|11|13|dim|dim7|aug|\+|m7b5|7sus4|7b9)?(\/[A-G][#b]?)?$/;
 const SECRE=/^\s*\[?\s*(intro|introducci[oó]n|verso|estrofa|coro|estribillo|pre-?coro|puente|solo|final|outro|interludio|parte\s*\w*)\b[^\]:]*\]?\s*:?\s*(.*)$/i;
+const SW='intro|introducci[oó]n|verso|estrofa|coro|estribillo|pre-?coro|precoro|puente|solo|final|outro|interludio|parte|riff';
+function secHead(l){let m=/^\s*\[([^\]]+)\]\s*:?\s*(.*)$/.exec(l);if(m&&!CHRE.test(m[1].trim()))return[m[1].trim(),m[2].trim()];m=new RegExp('^\\s*((?:'+SW+')\\s*\\d*)\\s*:\\s*(.*)$','i').exec(l);if(m)return[m[1].trim(),m[2].trim()];m=new RegExp('^\\s*((?:'+SW+')\\s*\\d*)\\s*$','i').exec(l);if(m)return[m[1].trim(),''];return null}
+const capF=x=>x[0].toUpperCase()+x.slice(1).toLowerCase();
 function parseUserSong(txt){const secs=[];let cur=null;const add=n=>{cur={n,b:[]};secs.push(cur)};
- txt.split(/\r?\n/).forEach(line=>{let ln=line.replace(/[|()]/g,' ').trim();if(!ln)return;const m=SECRE.exec(ln);if(m){const nm=m[1].trim();add(nm[0].toUpperCase()+nm.slice(1).toLowerCase());ln=m[2].trim();if(!ln)return}
+ txt.split(/\r?\n/).forEach(line=>{let ln=line.replace(/[|()]/g,' ').trim();if(!ln)return;const br=[...ln.matchAll(/\[([A-G][^\]]*)\]/g)].map(m=>m[1]).filter(x=>CHRE.test(x));if(br.length){if(!cur)add('Canción');br.forEach(x=>cur.b.push(x.split('/')[0]));return}const hb=/^\{(.+)\}$/.exec(ln);if(hb){add(hb[1]);return}const m=secHead(ln);if(m){add(capF(m[0]));ln=m[1];if(!ln)return}
   const tk=ln.split(/\s+/).filter(x=>x&&!/^[-–—.x0-9]+$/i.test(x));if(!tk.length||!tk.every(x=>CHRE.test(x)))return;if(!cur)add('Canción');tk.forEach(x=>cur.b.push(x.split('/')[0].replace(/^([A-G][#b]?)(min)$/,'$1m')))});
  return secs.filter(x=>x.b.length).map(x=>[x.n,x.b.join(' ')])}
 function openEditor(id){const s=id?MINE.find(x=>x.id===id):null;openSheet(s?'Editar canción':'Agregar canción',el=>{const gs=[...new Set(allSongs().map(x=>x.g))];
- el.innerHTML=`<p class="lead">Escribe los acordes o pega el cifrado completo de una página: la app toma solo los acordes y descarta la letra.</p>
+ el.innerHTML=`<p class="lead">Escribe los acordes o pega el cifrado completo (letra con acordes) de cualquier página. La app arma la progresión para “Tocar junto” y guarda la letra para verla aquí mismo.</p>
  <label class="fld">Título<input id="eT" value="${esc(s?s.t:'')}" autocomplete="off"></label><label class="fld">Artista<input id="eA" value="${esc(s?s.a:'')}" autocomplete="off"></label>
  <label class="fld">Género<input id="eG" list="eGl" value="${esc(s?s.g:'Pop')}"><datalist id="eGl">${gs.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></label>
  <div class="tsel"><label class="fld">Ritmo<select id="eR">${RHY.map(r=>`<option value="${r.id}" ${(s?s.r:'pop')===r.id?'selected':''}>${r.n}</option>`).join('')}</select></label><label class="fld">BPM<input id="eB" type="number" min="40" max="220" value="${s?s.bpm:90}"></label></div>
  <label class="fld">Capo (traste, 0 si no usa)<input id="eC" type="number" min="0" max="9" value="${s&&s.capo?s.capo:0}"></label>
- <label class="fld">Acordes (cada acorde = un compás)<textarea id="eX" rows="9" class="search" style="font-family:inherit" placeholder="Verso: G D Em C&#10;Coro: C G D D&#10;&#10;…o pega aquí el cifrado completo">${s?esc(s.s.map(([n,b])=>n+': '+b).join('\n')):''}</textarea></label>
+ <label class="fld">Acordes (cada acorde = un compás)<textarea id="eX" rows="9" class="search" style="font-family:inherit" placeholder="Verso: G D Em C&#10;Coro: C G D D&#10;&#10;…o pega aquí el cifrado completo">${s?esc(LY[s.id]||s.s.map(([n,b])=>n+': '+b).join('\n')):''}</textarea></label>
  <div id="eP" class="fine"></div><button class="play" id="eS">Guardar canción</button>`;
  const P=$('#eP',el),X=$('#eX',el);const prev=()=>{const r=parseUserSong(X.value);P.textContent=r.length?`Detectado: ${r.map(([n,b])=>n+' ('+b.split(' ').length+' compases)').join(' · ')}`:'Aún no se detectan acordes.';return r};X.oninput=prev;prev();
  $('#eS',el).onclick=()=>{const r=prev(),t=$('#eT',el).value.trim();if(!t){toast('Ponle un título');return}if(!r.length){toast('No encontré acordes. Ejemplo: G D Em C');return}
   const ch=[...new Set(r.flatMap(x=>x[1].split(' ')))];const hard=ch.some(c=>{const sh=getShape(c);return!sh||sh.frets.some(f=>f>3)});
   const o={id:s?s.id:'u'+Date.now(),t,a:$('#eA',el).value.trim()||'Mi canción',g:$('#eG',el).value.trim()||'Pop',lvl:hard?3:ch.every(c=>OPEN[c])?1:2,key:ch[0],capo:+$('#eC',el).value||0,bpm:Math.max(40,Math.min(220,+$('#eB',el).value||90)),r:$('#eR',el).value,s:r,mine:true};
-  const i=MINE.findIndex(x=>x.id===o.id);if(i>=0)MINE[i]=o;else MINE.push(o);store.set('mine',MINE);toast('Canción guardada');closeSheets();songF={g:'Todos',q:'',lvl:0,fav:false,mine:true};segState.canciones='lista';nav('canciones');setTimeout(()=>openSong(o.id),60)}})}
+  const i=MINE.findIndex(x=>x.id===o.id);if(i>=0)MINE[i]=o;else MINE.push(o);store.set('mine',MINE);{const pro=toPro(X.value);if(hasLyricText(pro)){LY[o.id]=pro;store.set('lyr',LY)}}toast('Canción guardada');closeSheets();songF={g:'Todos',q:'',lvl:0,fav:false,mine:true};segState.canciones='lista';nav('canciones');setTimeout(()=>openSong(o.id),60)}})}
 function openSettings(){openSheet('Ajustes',el=>{el.innerHTML=`<div class="card"><label class="tog"><input type="checkbox" id="oSol" ${S.sol?'checked':''}> Nombres de notas en Do-Re-Mi (si no, C-D-E)</label><label class="tog"><input type="checkbox" id="oLefty" ${S.lefty?'checked':''}> Modo zurdo (diagramas y mástil invertidos)</label><label class="fld">Meta diaria de práctica (minutos)<select id="oGoal">${[5,10,15,20,30,45,60].map(g=>`<option ${S.goal===g?'selected':''}>${g}</option>`).join('')}</select></label></div><button class="btn" id="oReset" style="width:100%">Reiniciar progreso del curso</button><p class="fine">Tu progreso y tus canciones se guardan solo en este teléfono.</p><div class="card"><b>Copia de seguridad de mis canciones</b><p class="fine">Copia el texto y guárdalo (por ejemplo en una nota). Para restaurar, pégalo abajo.</p><button class="btn" id="bkC" style="width:100%;margin-bottom:10px">Copiar mis canciones</button><textarea id="bkT" class="search" rows="3" placeholder="Pega aquí una copia para restaurar"></textarea><button class="btn" id="bkR" style="width:100%">Restaurar</button></div>`;
  $('#bkC',el).onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(MINE));toast('Copiado: '+MINE.length+' canciones')}catch(e){$('#bkT',el).value=JSON.stringify(MINE);toast('Selecciona y copia el texto')}};
  $('#bkR',el).onclick=()=>{try{const a=JSON.parse($('#bkT',el).value);if(!Array.isArray(a))throw 0;a.forEach(o=>{if(o&&o.t&&Array.isArray(o.s)){o.mine=true;o.id=o.id||'u'+Date.now()+Math.random();const i=MINE.findIndex(x=>x.id===o.id);if(i>=0)MINE[i]=o;else MINE.push(o)}});store.set('mine',MINE);toast('Restauradas '+a.length+' canciones')}catch(e){toast('Ese texto no es una copia válida')}};
@@ -736,7 +792,7 @@ function renderSongs(m){m.innerHTML=hd('Canciones',`${allSongs().length} cancion
  const SG=allSongs();const gs=['Todos',...new Set(SG.map(s=>s.g))];
  b.innerHTML=`<button class="play" data-go="editor">＋ Agregar mi canción</button><input class="search" id="sq" type="search" placeholder="Buscar canción, artista o acorde" value="${esc(songF.q)}"><div class="chips scroll" id="sg">${gs.map(g=>`<button class="chip ${songF.g===g?'on':''}" data-gg="${g}">${g}</button>`).join('')}</div><div class="chips" id="sl2">${[[0,'Todos los niveles'],[1,'Nivel 1'],[2,'Nivel 2'],[3,'Nivel 3']].map(([v,l])=>`<button class="chip ${songF.lvl===v?'on':''}" data-lv="${v}">${l}</button>`).join('')}<button class="chip ${songF.fav?'on':''}" id="sfv">★ Favoritas</button><button class="chip ${songF.mine?'on':''}" id="smi">Mis canciones</button></div><div class="list" id="sl"></div>`;
  const draw=()=>{const q=songF.q.toLowerCase().trim();const r=SG.filter(s=>(songF.g==='Todos'||s.g===songF.g)&&(!songF.lvl||s.lvl===songF.lvl)&&(!songF.fav||FAV.has(s.id))&&(!songF.mine||s.mine)&&(!q||(s.t+' '+s.a+' '+s.s.map(x=>x[1]).join(' ')).toLowerCase().includes(q)));
-  $('#sl',b).innerHTML=r.length?r.map(s=>`<button class="row" data-go="song|${s.id}"><span class="rt"><b>${esc(s.t)}${FAV.has(s.id)?' ★':''}</b><span>${esc(s.a)} · ${[...new Set(s.s.flatMap(x=>x[1].split(/[\s/]+/)))].slice(0,5).join(' ')}</span></span><span style="display:grid;justify-items:end;gap:4px"><span class="tag">${s.g}</span><span class="lv">${'●'.repeat(s.lvl)}${'○'.repeat(3-s.lvl)}</span></span></button>`).join(''):'<p class="muted">No hay canciones con ese filtro.</p>'};draw();
+  $('#sl',b).innerHTML=r.length?r.map(s=>`<button class="row" data-go="song|${s.id}"><span class="rt"><b>${esc(s.t)}${FAV.has(s.id)?' ★':''}${getLyr(s)?' <span class="tag" style="font-size:11px">Letra</span>':''}</b><span>${esc(s.a)} · ${[...new Set(s.s.flatMap(x=>x[1].split(/[\s/]+/)))].slice(0,5).join(' ')}</span></span><span style="display:grid;justify-items:end;gap:4px"><span class="tag">${s.g}</span><span class="lv">${'●'.repeat(s.lvl)}${'○'.repeat(3-s.lvl)}</span></span></button>`).join(''):'<p class="muted">No hay canciones con ese filtro.</p>'};draw();
  $('#sq',b).oninput=e=>{songF.q=e.target.value;draw()};$$('[data-gg]',b).forEach(x=>x.onclick=()=>{songF.g=x.dataset.gg;$$('[data-gg]',b).forEach(y=>y.classList.toggle('on',y===x));draw()});
  $$('[data-lv]',b).forEach(x=>x.onclick=()=>{songF.lvl=+x.dataset.lv;$$('[data-lv]',b).forEach(y=>y.classList.toggle('on',y===x));draw()});$('#sfv',b).onclick=e=>{songF.fav=!songF.fav;e.target.classList.toggle('on',songF.fav);draw()};$('#smi',b).onclick=e=>{songF.mine=!songF.mine;e.target.classList.toggle('on',songF.mine);draw()}}
 function chordDict(b){const QL=[['','Mayor'],['m','menor'],['7','7'],['m7','m7'],['maj7','maj7'],['sus2','sus2'],['sus4','sus4'],['5','5']];
